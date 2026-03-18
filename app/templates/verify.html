@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Verify Email | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="auth-card">
+  <h1>Verify your email</h1>
+  <p class="subtext">Enter the 6-digit code we sent{% if email %} to <strong>{{ email }}</strong>{% endif %}. Your account will only be created after the code is correct.</p>
+
+  <form method="POST" class="auth-form" novalidate>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ email or '' }}" required autocomplete="email">
+
+    <label for="code">Verification code</label>
+    <input type="text" id="code" name="code" placeholder="123456" inputmode="numeric" maxlength="6" required>
+
+    <button type="submit" style="margin-top:10px;">Verify and create account</button>
+  </form>
+
+  <form method="POST" action="{{ url_for('resend_code') }}" style="margin-top:14px;">
+    <input type="hidden" name="email" value="{{ email or '' }}">
+    <button type="submit" class="secondary-button" style="width:100%;">Resend code</button>
+  </form>
+
+  <p class="switch-link">
+    Need to start over? <a href="{{ url_for('signup') }}">Back to sign up →</a>
+  </p>
+</section>
+
+{% endblock %}

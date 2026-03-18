@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% if recipe %}
+  {% set page_title = 'Edit Recipe' %}
+  {% set page_desc = 'Update your recipe details below.' %}
+{% else %}
+  {% set page_title = 'Add a Recipe' %}
+  {% set page_desc = 'Share a recipe with the community. Everyone on the platform can view it.' %}
+{% endif %}
+{% block title %}{{ page_title }} | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="form-card">
+  <h1>{{ page_title }}</h1>
+  <p class="subtext">{{ page_desc }}</p>
+
+  <form method="POST" class="recipe-form" id="recipe-form" novalidate>
+
+    <label class="form-label" for="title">Recipe title</label>
+    <input
+      type="text"
+      id="title"
+      name="title"
+      value="{{ recipe['title'] if recipe else '' }}"
+      placeholder="e.g. Lemon Herb Roasted Chicken"
+      required
+    >
+
+    <label class="form-label" for="description">Description <span style="font-weight:400; text-transform:none; font-size:0.8rem; color:var(--muted);">— optional</span></label>
+    <textarea
+      id="description"
+      name="description"
+      rows="3"
+      placeholder="A short summary of what makes this recipe special…"
+    >{{ recipe['description'] if recipe else '' }}</textarea>
+
+    <!-- Ingredients -->
+    <div class="form-section">
+      <div class="section-title-row">
+        <h2>Ingredients</h2>
+        <button type="button" class="secondary-button" onclick="addIngredientRow()">+ Add ingredient</button>
+      </div>
+      <div id="ingredients-wrapper">
+        {% if ingredients %}
+          {% for ingredient in ingredients %}
+            <div class="inline-row ingredient-row">
+              <input type="text" name="ingredient_name" placeholder="e.g. Olive oil" value="{{ ingredient.name }}" required>
+              <input type="text" name="ingredient_amount" placeholder="e.g. 2 tbsp" value="{{ ingredient.amount }}">
+              <button type="button" class="danger-button" onclick="removeRow(this)" title="Remove">✕</button>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="inline-row ingredient-row">
+            <input type="text" name="ingredient_name" placeholder="e.g. Olive oil" required>
+            <input type="text" name="ingredient_amount" placeholder="e.g. 2 tbsp">
+            <button type="button" class="danger-button" onclick="removeRow(this)" title="Remove">✕</button>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="form-section">
+      <div class="section-title-row">
+        <h2>Steps</h2>
+        <button type="button" class="secondary-button" onclick="addStepRow()">+ Add step</button>
+      </div>
+      <div id="steps-wrapper">
+        {% if steps %}
+          {% for step in steps %}
+            <div class="step-row">
+              <textarea name="step_text" rows="2" placeholder="Describe this step…" required>{{ step }}</textarea>
+              <button type="button" class="danger-button" onclick="removeRow(this)" title="Remove">✕</button>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="step-row">
+            <textarea name="step_text" rows="2" placeholder="Describe this step…" required></textarea>
+            <button type="button" class="danger-button" onclick="removeRow(this)" title="Remove">✕</button>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-top:8px; align-items:center;">
+      <button type="submit">{{ 'Save changes' if recipe else '✓ Create recipe' }}</button>
+      <a href="{{ url_for('recipe_detail', recipe_id=recipe['id']) if recipe else url_for('index') }}"
+         style="font-size:0.9rem; color:var(--muted); font-weight:500;">Cancel</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

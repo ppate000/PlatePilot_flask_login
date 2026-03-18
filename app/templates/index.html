@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Browse Recipes | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="hero-row">
+  <div>
+    <h1>Browse recipes</h1>
+    <p class="subtext">Community recipes and curated starters — all in one place.</p>
+  </div>
+  <form method="GET" class="search-form" role="search">
+    <input
+      type="text"
+      name="q"
+      placeholder="Search by name or description…"
+      value="{{ search }}"
+      aria-label="Search recipes"
+    >
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+{% if search %}
+  <p class="subtext" style="margin-bottom: 24px;">
+    {% if recipes %}
+      {{ recipes|length }} result{{ 's' if recipes|length != 1 }} for <strong>"{{ search }}"</strong>
+    {% else %}
+      No results for <strong>"{{ search }}"</strong> — try a different term.
+    {% endif %}
+  </p>
+{% endif %}
+
+<section class="recipe-grid">
+  {% for recipe in recipes %}
+    <a class="recipe-card" href="{{ url_for('recipe_detail', recipe_id=recipe['id']) }}">
+      <div class="recipe-card-top">
+        <h3>{{ recipe['title'] }}</h3>
+        {% if recipe['owner_id'] %}
+          <span class="badge">{{ recipe['owner_username'] }}</span>
+        {% else %}
+          <span class="badge secondary">Starter</span>
+        {% endif %}
+      </div>
+      <p>{{ recipe['description'] or 'No description added yet.' }}</p>
+    </a>
+  {% else %}
+    <div class="empty-state">
+      <p style="font-size:1.5rem; margin-bottom:10px;">🍽</p>
+      <p>No recipes found. <a href="{{ url_for('add_recipe') }}">Add the first one!</a></p>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

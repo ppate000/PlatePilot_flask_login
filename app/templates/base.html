@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Recipe Vault{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+ <nav class="navbar">
+  <div class="nav-left">
+    <a class="brand" href="{{ url_for('index') }}">Recipe Vault</a>
+  </div>
+  <div class="nav-right">
+    {% if g.user %}
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Browse</a>
+      <a href="{{ url_for('dashboard') }}">My Recipes</a>
+      <a href="{{ url_for('add_recipe') }}">Add Recipe</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/form.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Create Account | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="auth-card">
+  <h1>Join Recipe Vault</h1>
+  <p class="subtext">Create an account to start saving and sharing recipes. We will email you a 6-digit verification code before the account is created.</p>
+
+  <form method="POST" class="auth-form" novalidate>
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" placeholder="Choose a username" required autocomplete="username">
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password">
+
+    <label for="confirm_password">Confirm password</label>
+    <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat your password" required autocomplete="new-password">
+
+    <button type="submit" style="margin-top:10px;">Send verification code</button>
+  </form>
+
+  <p class="switch-link">
+    Already have an account? <a href="{{ url_for('login') }}">Sign in →</a>
+  </p>
+</section>
+
+{% endblock %}

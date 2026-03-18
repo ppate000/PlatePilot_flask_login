@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ recipe['title'] }} | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="detail-card">
+  <div class="detail-header">
+    <div>
+      <h1>{{ recipe['title'] }}</h1>
+      <p class="subtext">{{ recipe['description'] or 'No description added.' }}</p>
+    </div>
+    <div class="detail-header-right">
+      {% if recipe['owner_id'] %}
+        <span class="badge">By {{ recipe['owner_username'] }}</span>
+      {% else %}
+        <span class="badge secondary">Starter Recipe</span>
+      {% endif %}
+      {% if can_edit %}
+        <div class="top-action-row">
+          <a class="button-link" href="{{ url_for('edit_recipe', recipe_id=recipe['id']) }}">✎ Edit recipe</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-panel">
+      <h2>Ingredients</h2>
+      <ul class="ingredient-list">
+        {% for ingredient in ingredients %}
+          <li>
+            <strong>{{ ingredient.name }}</strong>
+            {% if ingredient.amount %}
+              <span class="amount">{{ ingredient.amount }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="detail-panel">
+      <h2>Steps</h2>
+      <ol class="steps-list">
+        {% for step in steps %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<div style="margin-top: 24px;">
+  <a href="{{ url_for('index') }}" style="font-size:0.9rem; font-weight:500; color:var(--muted);">← Back to all recipes</a>
+</div>
+
+{% endblock %}

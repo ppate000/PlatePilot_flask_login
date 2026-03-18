@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}My Recipes | Recipe Vault{% endblock %}
+{% block content %}
+
+<section class="hero-row">
+  <div>
+    <h1>My recipes</h1>
+    <p class="subtext">Recipes you've created. Only you can edit them.</p>
+  </div>
+  <a class="button-link" href="{{ url_for('add_recipe') }}">+ Add new recipe</a>
+</section>
+
+<section class="recipe-grid">
+  {% for recipe in my_recipes %}
+    <div class="recipe-card dashboard-card">
+      <div class="recipe-card-top">
+        <h3>{{ recipe['title'] }}</h3>
+        <span class="badge">Yours</span>
+      </div>
+      <p>{{ recipe['description'] or 'No description added yet.' }}</p>
+      <div class="card-actions">
+        <a href="{{ url_for('recipe_detail', recipe_id=recipe['id']) }}">View</a>
+        <a href="{{ url_for('edit_recipe', recipe_id=recipe['id']) }}">Edit</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p style="font-size:1.5rem; margin-bottom:10px;">📖</p>
+      <p>You haven't added any recipes yet.<br>
+        <a href="{{ url_for('add_recipe') }}">Create your first recipe →</a>
+      </p>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
