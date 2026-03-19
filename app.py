@@ -7,8 +7,7 @@ import json
 import csv
 from datetime import datetime, timezone, timedelta
 import random
-import smtplib
-from email.message import EmailMessage
+import requests
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / 'recipes.db'
@@ -17,11 +16,7 @@ SEED_CSV = BASE_DIR / 'data' / 'recipes.csv'
 app = Flask(__name__, template_folder='app/templates', static_folder='app/static')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-secret-change-me')
 
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-app.config['MAIL_PORT'] = 465
-app.config['MAIL_USE_SSL'] = True
-app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME', '')
-app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD', '')
+app.config['RESEND_API_KEY'] = os.environ.get('RESEND_API_KEY', '')
 app.config['MAIL_FROM'] = os.environ.get('MAIL_FROM', '')
 app.config['VERIFICATION_CODE_MINUTES'] = 10
 
@@ -170,35 +165,41 @@ def generate_verification_code():
 
 
 def send_verification_email(to_email: str, username: str, code: str):
-    mail_user = app.config.get('MAIL_USERNAME', '').strip()
-    mail_password = app.config.get('MAIL_PASSWORD', '').strip()
-    if not mail_user or not mail_password or 'your_' in mail_user or 'your_' in mail_password:
-        raise RuntimeError('Email sender is not configured yet.')
+    api_key = app.config.get('RESEND_API_KEY', '').strip()
+    if not api_key:
+        raise RuntimeError('Resend API key is not configured.')
 
-    msg = EmailMessage()
-    msg['Subject'] = 'Your Recipe Vault verification code'
-    msg['From'] = app.config['MAIL_FROM']
-    msg['To'] = to_email
-    msg.set_content(
-        f"""Hi {username},
+    subject = 'Your Recipe Vault verification code'
+    html = f"""
+    <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #222;">
+        <h2>Recipe Vault</h2>
+        <p>Hi {username},</p>
+        <p>Your verification code is:</p>
+        <div style="font-size: 32px; font-weight: bold; letter-spacing: 4px; margin: 12px 0;">
+            {code}
+        </div>
+        <p>It expires in {app.config['VERIFICATION_CODE_MINUTES']} minutes.</p>
+        <p>If you did not request this, you can ignore this email.</p>
+    </div>
+    """
 
-Your Recipe Vault verification code is: {code}
-
-It expires in {app.config['VERIFICATION_CODE_MINUTES']} minutes.
-
-If you did not request this, you can ignore this email.
-"""
+    response = requests.post(
+        'https://api.resend.com/emails',
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+        },
+        json={
+            'from': app.config['MAIL_FROM'],
+            'to': [to_email],
+            'subject': subject,
+            'html': html,
+        },
+        timeout=15,
     )
 
-    if app.config.get('MAIL_USE_SSL', True):
-        with smtplib.SMTP_SSL(app.config['MAIL_SERVER'], app.config['MAIL_PORT']) as smtp:
-            smtp.login(mail_user, mail_password)
-            smtp.send_message(msg)
-    else:
-        with smtplib.SMTP(app.config['MAIL_SERVER'], app.config['MAIL_PORT']) as smtp:
-            smtp.starttls()
-            smtp.login(mail_user, mail_password)
-            smtp.send_message(msg)
+    if response.status_code >= 300:
+        raise RuntimeError(f'Resend error {response.status_code}: {response.text}')
 
 
 def create_or_update_pending_user(username: str, email: str, password: str):
