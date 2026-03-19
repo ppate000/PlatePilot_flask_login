@@ -17,7 +17,7 @@ app = Flask(__name__, template_folder='app/templates', static_folder='app/static
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-secret-change-me')
 
 app.config['RESEND_API_KEY'] = os.environ.get('RESEND_API_KEY', '')
-app.config['MAIL_FROM'] = os.environ.get('MAIL_FROM', '')
+app.config['MAIL_FROM'] = os.environ.get('MAIL_FROM', 'Recipe Vault <onboarding@resend.dev>')
 app.config['VERIFICATION_CODE_MINUTES'] = 10
 
 
