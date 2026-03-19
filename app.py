@@ -17,8 +17,6 @@ SEED_CSV = BASE_DIR / 'data' / 'recipes.csv'
 app = Flask(__name__, template_folder='app/templates', static_folder='app/static')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-secret-change-me')
 
-# Email config: replace these with your real sender details.
-# For Gmail, use a Google App Password, not your regular password.
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 465
 app.config['MAIL_USE_SSL'] = True
