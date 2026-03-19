@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, g
+import os
 import sqlite3
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -8,7 +9,6 @@ from datetime import datetime, timezone, timedelta
 import random
 import smtplib
 from email.message import EmailMessage
-import os
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / 'recipes.db'
@@ -518,7 +518,6 @@ def logout():
     session.clear()
     flash('You have been logged out.')
     return redirect(url_for('login'))
-
 
 if __name__ == '__main__':
     app.run(debug=True)
