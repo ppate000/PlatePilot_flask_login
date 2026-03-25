@@ -17,7 +17,7 @@ app = Flask(__name__, template_folder='app/templates', static_folder='app/static
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-secret-change-me')
 
 app.config['RESEND_API_KEY'] = os.environ.get('RESEND_API_KEY', '')
-app.config['MAIL_FROM'] = os.environ.get('MAIL_FROM', 'Recipe Vault <onboarding@resend.dev>')
+app.config['MAIL_FROM'] = os.environ.get('MAIL_FROM', 'PlatePilot <onboarding@resend.dev>')
 app.config['VERIFICATION_CODE_MINUTES'] = 10
 
 
@@ -169,10 +169,10 @@ def send_verification_email(to_email: str, username: str, code: str):
     if not api_key:
         raise RuntimeError('Resend API key is not configured.')
 
-    subject = 'Your Recipe Vault verification code'
+    subject = 'Your PlatePilot verification code'
     html = f"""
     <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #222;">
-        <h2>Recipe Vault</h2>
+        <h2>PlatePilot</h2>
         <p>Hi {username},</p>
         <p>Your verification code is:</p>
         <div style="font-size: 32px; font-weight: bold; letter-spacing: 4px; margin: 12px 0;">
